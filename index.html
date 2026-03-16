@@ -5,7 +5,297 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PMF UCX Interactive Decision Tree</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <style>
+* {margin: 0; padding: 0; box-sizing: border-box;}
+
+body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden; /* App handles panning */
+    min-height: 100vh;
+}
+
+/* Glassmorphism Background Elements */
+.background-glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,85,165,0.4) 0%, rgba(13,17,23,0) 70%);
+    top: -200px;
+    left: -200px;
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(50px);
+}
+.background-glow.pos-2 {
+    top: auto;
+    left: auto;
+    bottom: -200px;
+    right: -200px;
+    background: radial-gradient(circle, rgba(77,171,247,0.2) 0%, rgba(13,17,23,0) 70%);
+}
+
+.app-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(13, 17, 23, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+.logo h1 span {
+    font-weight: 300;
+    color: #4dabf7;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.tab-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #c9d1d9;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.tab-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.tab-btn.active {
+    background: rgba(0, 85, 165, 0.4);
+    border-color: #0055A5;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(0, 85, 165, 0.5);
+}
+
+.tree-container {
+    padding-top: 100px;
+    width: 100vw;
+    height: 100vh;
+    overflow: auto;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    cursor: grab;
+}
+.tree-container:active {
+    cursor: grabbing;
+}
+
+.tree-wrapper {
+    display: none;
+    transform-origin: top center;
+    transition: transform 0.2s;
+    padding: 40px;
+}
+.tree-wrapper.active {
+    display: block;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tree Structure based on CSS nested lists */
+.tree ul {
+    padding-top: 30px; 
+    position: relative;
+    transition: all 0.5s;
+    display: flex;
+    justify-content: center;
+}
+
+.tree li {
+    float: left; text-align: center;
+    list-style-type: none;
+    position: relative;
+    padding: 30px 10px 0 10px;
+    transition: all 0.5s;
+}
+
+/* Pseudo-elements for connecting lines */
+.tree li::before, .tree li::after{
+    content: '';
+    position: absolute; top: 0; right: 50%;
+    border-top: 2px solid rgba(255,255,255,0.2);
+    width: 50%; height: 30px;
+}
+.tree li::after{
+    right: auto; left: 50%;
+    border-left: 2px solid rgba(255,255,255,0.2);
+}
+
+/* Removing left-right connectors from isolated elements */
+.tree li:only-child::after, .tree li:only-child::before {
+    display: none;
+}
+.tree li:only-child{ padding-top: 0;}
+
+/* Remove left connector from first child and right from last child */
+.tree li:first-child::before, .tree li:last-child::after{
+    border: 0 none;
+}
+/* Adding back the vertical line to the first/last nodes */
+.tree li:first-child::after{
+    border-radius: 8px 0 0 0;
+}
+.tree li:last-child::before{
+    border-right: 2px solid rgba(255,255,255,0.2);
+    border-radius: 0 8px 0 0;
+}
+
+/* Add downward connectors from parents */
+.tree ul ul::before{
+    content: '';
+    position: absolute; top: 0; left: 50%;
+    border-left: 2px solid rgba(255,255,255,0.2);
+    width: 0; height: 30px;
+}
+
+/* Node Styling - Premium Glassmorphism */
+.node {
+    background: rgba(22, 27, 34, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+    width: 260px;
+    text-align: left;
+    display: inline-block;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    cursor: pointer;
+}
+
+.node:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 85, 165, 0.4);
+    border-color: rgba(255,255,255,0.2);
+}
+
+/* Connection hover effect */
+.node:hover+ul li::after, 
+.node:hover+ul li::before, 
+.node:hover+ul::before, 
+.node:hover+ul ul::before{
+    border-color: #4dabf7;
+}
+
+.node h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.node p {
+    font-size: 0.85rem;
+    color: #8b949e;
+    line-height: 1.4;
+}
+
+.node-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(255,255,255,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+/* Colored Node Types */
+.bot-node .node-tag {
+    color: #4dabf7;
+    background: rgba(77, 171, 247, 0.15);
+}
+.system-node .node-tag {
+    color: #b197fc;
+    background: rgba(177, 151, 252, 0.15);
+}
+.user-node .node-tag {
+    color: #ffc078;
+    background: rgba(255, 192, 120, 0.15);
+}
+.action-node {
+    border-top: 4px solid #fa5252;
+}
+.action-node h3 { color: #fa5252; }
+.success-node {
+    border-top: 4px solid #51cf66;
+}
+.success-node h3 { color: #51cf66; }
+
+/* Control panel */
+.controls {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+}
+
+.controls button {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(13, 17, 23, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.controls button:hover {
+    background: rgba(0, 85, 165, 0.6);
+}
+#reset-zoom {
+    width: auto;
+    padding: 0 20px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+    </style>
 </head>
 <body>
     <div class="background-glow"></div>
@@ -316,6 +606,104 @@
         <button id="reset-zoom">Reset</button>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Tab Switching Logic
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.tree-wrapper');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+            
+            tab.classList.add('active');
+            const targetId = tab.getAttribute('data-target');
+            document.getElementById(targetId).classList.add('active');
+            resetPanZoom();
+        });
+    });
+
+    // Panning & Zooming Logic
+    const container = document.getElementById('tree-container');
+    let scale = 1;
+    let isDragging = false;
+    let startX, startY;
+    let translateX = 0, translateY = 0;
+
+    // Apply transform
+    function updateTransform() {
+        sections.forEach(section => {
+            if (section.classList.contains('active')) {
+                section.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+            }
+        });
+    }
+
+    container.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.node')) return; // Allow clicking nodes
+        isDragging = true;
+        startX = e.clientX - translateX;
+        startY = e.clientY - translateY;
+        container.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+        container.style.cursor = 'grab';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        translateX = e.clientX - startX;
+        translateY = e.clientY - startY;
+        updateTransform();
+    });
+
+    container.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            scale = Math.min(Math.max(0.3, scale + delta), 3);
+            updateTransform();
+        }
+    }, { passive: false });
+
+    // Buttons zoom
+    document.getElementById('zoom-in').addEventListener('click', () => {
+        scale = Math.min(scale + 0.2, 3);
+        updateTransform();
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+        scale = Math.max(scale - 0.2, 0.3);
+        updateTransform();
+    });
+
+    document.getElementById('reset-zoom').addEventListener('click', resetPanZoom);
+
+    function resetPanZoom() {
+        scale = 1;
+        translateX = 0;
+        translateY = 0;
+        updateTransform();
+    }
+});
+
+function toggleNode(element) {
+    const parentLiEl = element.parentElement;
+    const childrenUl = parentLiEl.querySelector('ul');
+    if (childrenUl) {
+        if (childrenUl.style.display === 'none') {
+            childrenUl.style.display = 'flex';
+            element.style.opacity = '1';
+        } else {
+            childrenUl.style.display = 'none';
+            element.style.opacity = '0.6';
+        }
+    }
+}
+    </script>
 </body>
 </html>
