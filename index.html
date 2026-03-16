@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMF UCX Interactive Decision Tree</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="background-glow pos-2"></div>
+    
+    <header class="app-header">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="#4dabf7" stroke-width="2"/>
+                <path d="M12 2A10 10 0 0 1 22 12c-5.5 0-10-4.5-10-10z" fill="#0055A5"/>
+            </svg>
+            <h1>PMF MiNegocio+ <span>Decision Matrix</span></h1>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" data-target="registration">Registration</button>
+            <button class="tab-btn" data-target="account">Account & Security</button>
+            <button class="tab-btn" data-target="app">App Issues</button>
+            <button class="tab-btn" data-target="order">Order Issues</button>
+        </div>
+    </header>
+
+    <main class="tree-container" id="tree-container">
+        <!-- REGISTRATION FLOW -->
+        <div class="tree-wrapper active" id="registration">
+            <div class="tree">
+                <ul>
+                    <li>
+                        <div class="node bot-node" onclick="toggleNode(this)">
+                            <div class="node-tag">IVR / WhatsApp</div>
+                            <h3>"What is your Customer ID?"</h3>
+                            <p>Customer provides 10-digit ID</p>
+                        </div>
+                        <ul>
+                            <li>
+                                <div class="node system-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">System validation</div>
+                                    <h3>Valid in DB?</h3>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node bot-node" onclick="toggleNode(this)">
+                                            <div class="node-tag">Path A (No)</div>
+                                            <h3>ID Not Recognized</h3>
+                                            <p>"Escalate to Customer Support"</p>
+                                        </div>
+                                        <ul>
+                                            <li>
+                                                <div class="node action-node">
+                                                    <h3>Create ServiceNow Ticket</h3>
+                                                    <p>Capture Name, Phone, and Error Screenshot</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <div class="node bot-node" onclick="toggleNode(this)">
+                                            <div class="node-tag">Path B (Yes)</div>
+                                            <h3>"Your ID is Valid"</h3>
+                                            <p>Action 1: Delete & Reinstall App.<br>Action 2: Register again.</p>
+                                        </div>
+                                        <ul>
+                                            <li>
+                                                <div class="node user-node" onclick="toggleNode(this)">
+                                                    <h3>Did issue persist?</h3>
+                                                </div>
+                                                <ul>
+                                                    <li>
+                                                        <div class="node success-node">
+                                                            <div class="node-tag">Input: N</div>
+                                                            <h3>Resolved</h3>
+                                                            <p>"Great - registration worked! Reply LOGIN HELP for access"</p>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <div class="node action-node">
+                                                            <div class="node-tag">Input: Y</div>
+                                                            <h3>Open ServiceNow Ticket</h3>
+                                                            <p>Assign to L2 Technical Support</p>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ACCOUNT FLOW -->
+        <div class="tree-wrapper" id="account">
+            <div class="tree">
+                <ul>
+                    <li>
+                        <div class="node bot-node" onclick="toggleNode(this)">
+                            <div class="node-tag">Menu Option</div>
+                            <h3>Account Support</h3>
+                            <p>"What do you want to update?"</p>
+                        </div>
+                        <ul>
+                            <li>
+                                <div class="node user-node" onclick="toggleNode(this)">
+                                    <h3>Email or Phone</h3>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node system-node" onclick="toggleNode(this)">
+                                            <div class="node-tag">Reality Check</div>
+                                            <h3>Agents Lack CP Access</h3>
+                                            <p>Agents cannot natively update files.</p>
+                                        </div>
+                                        <ul>
+                                            <li>
+                                                <div class="node action-node">
+                                                    <div class="node-tag">CHANGE ORDER</div>
+                                                    <h3>Provide Native CP Database Access</h3>
+                                                    <p>Required to process updates without offline ticket escalation.</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li>
+                                <div class="node user-node" onclick="toggleNode(this)">
+                                    <h3>Password Reset / Account Locked</h3>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node system-node" onclick="toggleNode(this)">
+                                            <h3>Trigger Reset Link</h3>
+                                            <p>System sends link via SMS/WhatsApp.</p>
+                                        </div>
+                                        <ul>
+                                            <li>
+                                                <div class="node success-node">
+                                                    <h3>Completes via Link</h3>
+                                                    <p>User logs in successfully.</p>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="node user-node" onclick="toggleNode(this)">
+                                                    <div class="node-tag">Friction Point</div>
+                                                    <h3>Link Fails / SMS Not Received</h3>
+                                                    <p>Phone on file is typically stale.</p>
+                                                </div>
+                                                <ul>
+                                                    <li>
+                                                        <div class="node bot-node" onclick="toggleNode(this)">
+                                                            <div class="node-tag">Current Workaround</div>
+                                                            <h3>Agents Use Universal Magic Code</h3>
+                                                            <p>Provide static code '11240299' to bypass reset flow.</p>
+                                                        </div>
+                                                        <ul>
+                                                            <li>
+                                                                <div class="node action-node">
+                                                                    <div class="node-tag">CRITICAL RISK - CHANGE ORDER</div>
+                                                                    <h3>Suspend Static Code</h3>
+                                                                    <p>Must trigger dynamic OTP. Hard prereq: validate phone number first.</p>
+                                                                </div>
+                                                            </li>
+                                                        </ul>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- APP ISSUES FLOW -->
+        <div class="tree-wrapper" id="app">
+            <div class="tree">
+                <ul>
+                    <li>
+                        <div class="node user-node" onclick="toggleNode(this)">
+                            <div class="node-tag">Menu Option</div>
+                            <h3>App Not Working / Missing Catalog</h3>
+                        </div>
+                        <ul>
+                            <li>
+                                <div class="node bot-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">Sub-Intent 1</div>
+                                    <h3>Missing Catalog / Empty Products</h3>
+                                    <p>Account Hierarchy conflict (e.g., Gamesa vs Sabritas).</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node action-node">
+                                            <div class="node-tag">Offline Reality</div>
+                                            <h3>Log Offline Ticket (Excel)</h3>
+                                            <p>Request SD-U Team switch profiles. Bypass ServiceNow for speed.</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li>
+                                <div class="node bot-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">Sub-Intent 2</div>
+                                    <h3>App Slow / Frozen</h3>
+                                    <p>Guided Troubleshooting: Delete & Reinstall.</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node user-node" onclick="toggleNode(this)">
+                                            <h3>Did the issue persist?</h3>
+                                        </div>
+                                        <ul>
+                                            <li>
+                                                <div class="node success-node">
+                                                    <div class="node-tag">Input: N</div>
+                                                    <h3>Resolved</h3>
+                                                    <p>"Great! Let us know if you need anything else."</p>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="node action-node">
+                                                    <div class="node-tag">Input: Y</div>
+                                                    <h3>Escalate to L2 Tech</h3>
+                                                    <p>Capture OS/Version. Batch send via Offline Excel Tracker.</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li>
+                                <div class="node bot-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">Sub-Intent 3</div>
+                                    <h3>Loyalty Points Expired</h3>
+                                    <p>Known system glitch: points expire prematurely.</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node action-node">
+                                            <div class="node-tag">Offline Reality</div>
+                                            <h3>L2 Points Reload Ticket</h3>
+                                            <p>Add to Excel Tracker for L2 to apply discount/reload.</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ORDER ISSUES FLOW -->
+        <div class="tree-wrapper" id="order">
+            <div class="tree">
+                <ul>
+                    <li>
+                        <div class="node user-node" onclick="toggleNode(this)">
+                            <div class="node-tag">Menu Option</div>
+                            <h3>Order Issues</h3>
+                        </div>
+                        <ul>
+                            <li>
+                                <div class="node bot-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">App Education</div>
+                                    <h3>"How to place an order?"</h3>
+                                    <p>Guided step-by-step navigation help.</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node success-node">
+                                            <h3>Issue Resolved</h3>
+                                            <p>User places order via app.</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li>
+                                <div class="node bot-node" onclick="toggleNode(this)">
+                                    <div class="node-tag">Order Disputes</div>
+                                    <h3>Delays / Missing Items / Wrong Qty</h3>
+                                    <p>L1 should avoid checking CRM (delivery date inaccuracies cause conflict).</p>
+                                </div>
+                                <ul>
+                                    <li>
+                                        <div class="node action-node">
+                                            <div class="node-tag">CHANGE ORDER: REROUTE</div>
+                                            <h3>Hard-Transfer to Sabritas CC</h3>
+                                            <p>Bypass L1 entirely. Route directly through IVR to legacy call center.</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    
+    <div class="controls">
+        <button id="zoom-in">+</button>
+        <button id="zoom-out">-</button>
+        <button id="reset-zoom">Reset</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
